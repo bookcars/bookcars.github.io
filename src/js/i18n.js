@@ -15,7 +15,23 @@ window.currentLang = 'en'
  * List of supported language codes.
  * @type {string[]}
  */
-export const supportedLangs = ['en', 'fr', 'de', 'es', 'it', 'pt', 'zh', 'ja']
+export const supportedLangs = ['en', 'fr', 'de', 'es', 'it', 'pt-br', 'pt-pt', 'zh', 'ja', 'ko']
+
+/**
+ * Legacy language codes mapped to their current equivalents.
+ * @type {Object.<string,string>}
+ */
+export const legacyLangs = { pt: 'pt-pt' }
+
+/**
+ * Maps a legacy language code to its current code; other values are returned unchanged.
+ *
+ * @param {string|null|undefined} lang
+ * @returns {string|null|undefined}
+ */
+export function normalizeLang(lang) {
+  return Object.hasOwn(legacyLangs, lang) ? legacyLangs[lang] : lang
+}
 
 /**
  * The key used to store language translations in sessionStorage.
@@ -156,7 +172,8 @@ function highlightSelectedLang(lang) {
  * @returns {Promise<void>}
  */
 export async function setLang(lang, keepQueryParam = true) {
-  const targetLang = supportedLangs.includes(lang) ? lang : 'en'
+  const normalizedLang = normalizeLang(lang)
+  const targetLang = supportedLangs.includes(normalizedLang) ? normalizedLang : 'en'
 
   try {
     try {
@@ -240,7 +257,8 @@ export const navigation = {
  * @returns {void}
  */
 export function switchLang(lang) {
-  const targetLang = supportedLangs.includes(lang) ? lang : 'en'
+  const normalizedLang = normalizeLang(lang)
+  const targetLang = supportedLangs.includes(normalizedLang) ? normalizedLang : 'en'
   try {
     localStorage.setItem('lang', targetLang)
   } catch {
@@ -267,10 +285,10 @@ export function switchLang(lang) {
  */
 export async function loadInitialLanguage() {
   const params = new URLSearchParams(window.location.search)
-  const urlLang = params.get('lang')
+  const urlLang = normalizeLang(params.get('lang'))
   let storedLang
   try {
-    storedLang = localStorage.getItem('lang')
+    storedLang = normalizeLang(localStorage.getItem('lang'))
   } catch {
     storedLang = null
   }
